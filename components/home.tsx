@@ -213,7 +213,7 @@ export function Home({ courses }: { courses: Course[] }) {
               {icon("cap", 24)}
               <div>
                 <b>Postgraduate Diploma in Education</b>
-                <span>The Open University of Sri Lanka · {t("හදාරමින් පවතී", "In progress")}</span>
+                <span>The Open University of Sri Lanka</span>
               </div>
             </li>
           </ul>
