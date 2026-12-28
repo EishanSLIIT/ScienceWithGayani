@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import type { Grade } from "@/lib/classes";
-import type { Lesson } from "@/lib/lessons";
+import type { Topic } from "@/lib/curriculum";
 import { freshAttempt, validAttempt, scoreFor, type Attempt } from "@/lib/progress";
 import { icon } from "./icons";
 import { useSite } from "./site";
 
 type QuizProps = {
   grade: Grade;
-  lesson: Lesson;
+  lesson: Topic;
   nextId?: string;
   record: (points: number) => void;
   bestScore?: number;
@@ -19,7 +19,7 @@ type QuizProps = {
 export function Quiz({ grade, lesson, nextId, record, bestScore, sharing }: QuizProps) {
   const { lang, t } = useSite();
   const box = useRef<HTMLElement>(null);
-  const key = "gp:try:" + lesson.id;
+  const key = "gp:try:" + lesson.id + ":" + lesson.quiz.length;
   const [run, setRun] = useState<Attempt>(freshAttempt);
   const [status, setStatus] = useState<"ready" | "saving" | "failed">("ready");
   const quiz = lesson.quiz;
@@ -80,7 +80,7 @@ export function Quiz({ grade, lesson, nextId, record, bestScore, sharing }: Quiz
     }
   }
   return (
-    <section ref={box} className="quiz" aria-label={t("පුහුණු ප්‍රශ්න", "Practice quiz")}>
+    <section ref={box} id="quiz" className="quiz" aria-label={t("පුහුණු ප්‍රශ්න", "Practice quiz")}>
       {done ? (
         <div className="result">
           <div className="score">
@@ -111,9 +111,9 @@ export function Quiz({ grade, lesson, nextId, record, bestScore, sharing }: Quiz
                 {t("ඊළඟ පාඩම", "Next lesson")}
               </Link>
             ) : (
-              <Link className="btn green" href="/#lessons">
+              <Link className="btn green" href={"/learn/" + grade}>
                 {icon("grid")}
-                {t("සියලු ශ්‍රේණි", "All grades")}
+                {t("පාඩම් ලැයිස්තුව", "All topics")}
               </Link>
             )}
           </div>

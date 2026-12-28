@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Site } from "@/components/site";
 import "./globals.css";
+import "./topics.css";
 
 export const metadata: Metadata = {
   title: {

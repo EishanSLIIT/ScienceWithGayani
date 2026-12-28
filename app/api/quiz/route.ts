@@ -1,4 +1,4 @@
-import { lessons } from "@/lib/lessons";
+import { lessons } from "@/lib/curriculum";
 import { addAttempt } from "@/lib/mongodb";
 import { validateSubmission } from "@/lib/submission";
 

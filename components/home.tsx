@@ -6,7 +6,7 @@ import { type Grade, year, teacher, gradeName, timetable, hours, classStart } fr
 import { useSite, Register } from "./site";
 import { icon } from "./icons";
 
-type Course = { grade: Grade; ids: string[] };
+type Course = { grade: Grade; ids: string[]; count: number };
 function Sparkle({ pos }: { pos: string }) {
   return (
     <svg aria-hidden="true" className={"spark " + pos} viewBox="0 0 36 42">
@@ -123,11 +123,11 @@ export function Home({ courses }: { courses: Course[] }) {
           </svg>
         </h2>
         <div className="grade-grid">
-          {courses.map(({ grade: g, ids }) => (
+          {courses.map(({ grade: g, count }) => (
             <Link
               key={g}
               className={"grade grade-" + g}
-              href={"/learn/" + g + "/" + ids[0]}
+              href={"/learn/" + g}
               aria-label={gradeName(g, lang) + " · " + t("පාඩම් බලන්න", "View lessons")}
             >
               <div className="grade-heading">
@@ -146,7 +146,7 @@ export function Home({ courses }: { courses: Course[] }) {
               </div>
               <div className="grade-action">
                 {icon("book", 18)}
-                {t("පාඩම් අරඹන්න", "Start learning")}
+                {t("පාඩම් " + count + " බලන්න", "View " + count + " topics")}
               </div>
               <div aria-hidden="true" className="grade-art" />
               <Sparkle pos="grade-star" />

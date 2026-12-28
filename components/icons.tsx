@@ -1,4 +1,10 @@
 const glyphs = {
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.8" />
+      <path d="m16 16 5 5" />
+    </>
+  ),
   book: (
     <>
       <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14" />

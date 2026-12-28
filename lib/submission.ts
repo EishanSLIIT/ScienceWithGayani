@@ -1,5 +1,5 @@
 import type { Grade } from "./classes";
-import type { Lesson } from "./lessons";
+import type { Topic } from "./curriculum";
 
 export type Counter = {
   _id: string;
@@ -15,7 +15,7 @@ export type Submission = Pick<Counter, "grade" | "lesson" | "questions"> & { sco
 // No arbitrary fields, unbounded document IDs or user-supplied database operations.
 export function validateSubmission(
   value: unknown,
-  catalog: Record<Grade, Lesson[]>,
+  catalog: Record<Grade, Pick<Topic, "id" | "quiz">[]>,
 ): Submission | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   if (Object.keys(value).sort().join(",") !== "grade,lesson,score") return null;

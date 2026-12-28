@@ -20,7 +20,7 @@ export function validAttempt(value: unknown, questions: Question[]): value is At
 }
 export function best(id: string, max: number) {
   try {
-    const saved = window.localStorage.getItem("gp:score:" + id);
+    const saved = window.localStorage.getItem("gp:score:" + id + ":" + max);
     if (saved !== null && Number.isInteger(Number(saved)) && Number(saved) >= 0 && Number(saved) <= max)
       return Number(saved);
   } catch {}
@@ -29,7 +29,7 @@ export function best(id: string, max: number) {
 export function saveBest(id: string, points: number, max: number) {
   const result = Math.max(points, best(id, max) ?? 0);
   try {
-    window.localStorage.setItem("gp:score:" + id, String(result));
+    window.localStorage.setItem("gp:score:" + id + ":" + max, String(result));
   } catch {}
   return result;
 }

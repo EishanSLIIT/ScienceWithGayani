@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { grades } from "@/lib/classes";
-import { lessons } from "@/lib/lessons";
+import { lessons, topicLinks } from "@/lib/curriculum";
 import { Classroom } from "@/components/classroom";
 
 type Params = { params: Promise<{ grade: string; lesson: string }> };
@@ -19,7 +19,7 @@ async function findLesson({ params }: Params) {
 }
 export async function generateMetadata(props: Params) {
   const { g, l } = await findLesson(props);
-  return { title: gradeTitle(g, l.title.en), description: l.intro.si };
+  return { title: gradeTitle(g, l.title.en), description: l.hook.si };
 }
 function gradeTitle(g: number, title: string) {
   return "Grade " + g + " · " + title;
@@ -27,14 +27,12 @@ function gradeTitle(g: number, title: string) {
 
 export default async function LessonPage(props: Params) {
   const { g, l } = await findLesson(props);
-  const courses = grades.map((grade) => ({ grade, first: lessons[grade][0].id }));
-  const list = lessons[g].map((item) => ({ id: item.id, title: item.title, count: item.quiz.length }));
+  const list = topicLinks(g);
   // Only a feature flag crosses the server/client boundary.
   return (
     <Classroom
       key={g + "-" + l.id}
       grade={g}
-      courses={courses}
       list={list}
       lesson={l}
       sharing={Boolean(process.env.MONGODB_URI?.trim())}

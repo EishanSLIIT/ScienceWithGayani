@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { grades, timetable, registrationLink, whatsapp, year } from "../lib/classes.ts";
-import { lessons } from "../lib/lessons.ts";
+import { lessons as activities } from "../lib/lessons.ts";
+import { lessons, topicPreviews, topicLinks } from "../lib/curriculum.ts";
 import { scoreFor, validAttempt, freshAttempt } from "../lib/progress.ts";
 import { force, pressure, density } from "../lib/models.ts";
 import { validateSubmission, counterWrite } from "../lib/submission.ts";
@@ -18,28 +19,36 @@ test("Grade links and lessons are complete and unique", () => {
       assert.match(l.id, /^[a-z0-9-]+$/);
       assert.ok(!ids.has(l.id));
       ids.add(l.id);
-      [l.title, l.heading, l.intro, l.prompt, l.task].forEach(bilingual);
-      if (l.choices) {
-        assert.equal(l.choices.length, l.notes.length);
-        l.choices.forEach((c, i) => {
-          bilingual(c);
-          bilingual(l.notes[i]);
-          if (l.id !== "label") {
-            const path = `public/diagrams/${l.id}-${i}.svg`;
-            assert.ok(existsSync(path), path);
-            assert.match(readFileSync(path, "utf8"), /^<svg/);
-          }
-        });
-      } else {
-        assert.equal(l.sliders.length, 2);
-        l.sliders.forEach((s) => {
-          bilingual(s.label);
-          assert.ok(s.min <= s.initial && s.initial <= s.max && s.step > 0);
-        });
-      }
+      [l.title, l.hook, ...l.summary].forEach(bilingual);
+      assert.equal(l.summary.length, 3);
+      assert.ok(l.competency.match(/^[1-4]\.\d+/));
+      assert.equal(l.quiz.length, l.activity ? 4 : 3);
+      if (!l.activity) continue;
+      checkActivity(l.activity);
     }
   }
 });
+function checkActivity(l) {
+  [l.heading, l.intro, l.prompt, l.task].forEach(bilingual);
+  if (l.choices) {
+    assert.equal(l.choices.length, l.notes.length);
+    l.choices.forEach((c, i) => {
+      bilingual(c);
+      bilingual(l.notes[i]);
+      if (l.id !== "label") {
+        const path = `public/diagrams/${l.id}-${i}.svg`;
+        assert.ok(existsSync(path), path);
+        assert.match(readFileSync(path, "utf8"), /^<svg/);
+      }
+    });
+  } else {
+    assert.equal(l.sliders.length, 2);
+    l.sliders.forEach((s) => {
+      bilingual(s.label);
+      assert.ok(s.min <= s.initial && s.initial <= s.max && s.step > 0);
+    });
+  }
+}
 test("Every question has a full answer key and scores correctly", () => {
   for (const lesson of Object.values(lessons).flat()) {
     const { quiz } = lesson;
@@ -98,7 +107,7 @@ test("All physics models respond to the chosen values", () => {
   assert.ok(density(60, 100).top < 63);
   assert.equal(density(100, 100).value, 1);
   assert.ok(density(200, 100).top > 63);
-  for (const l of lessons[9]) {
+  for (const l of activities[9]) {
     const [x, y] = l.sliders;
     for (let a = x.min; a <= x.max; a += x.step)
       for (let b = y.min; b <= y.max; b += y.step) {
@@ -119,7 +128,7 @@ test("Aggregate writes are limited to known lessons and numerical totals", () =>
     { ...sample, grade: "7" },
     { ...sample, lesson: "density" },
     { ...sample, score: -1 },
-    { ...sample, score: 4 },
+    { ...sample, score: 5 },
     { ...sample, score: 2.5 },
     { ...sample, name: "Extra" },
   ]) {
@@ -127,13 +136,13 @@ test("Aggregate writes are limited to known lessons and numerical totals", () =>
   }
   const checked = validateSubmission(sample, lessons);
   assert.deepEqual(counterWrite(checked), {
-    filter: { _id: "7-leaf-3" },
+    filter: { _id: "7-leaf-4" },
     update: {
-      $setOnInsert: { grade: 7, lesson: "leaf", questions: 3 },
+      $setOnInsert: { grade: 7, lesson: "leaf", questions: 4 },
       $inc: { attempts: 1, points: 2, perfect: 0 },
     },
   });
-  assert.equal(counterWrite({ ...checked, score: 3 }).update.$inc.perfect, 1);
+  assert.equal(counterWrite({ ...checked, score: 4 }).update.$inc.perfect, 1);
 });
 test("The bundled home illustrations and fonts are available offline", () => {
   for (const f of [
@@ -147,4 +156,56 @@ test("The bundled home illustrations and fonts are available offline", () => {
     "dm-Bold.woff",
   ])
     assert.ok(existsSync("public/assets/" + f), f);
+});
+
+test("All 53 textbook topics are in order, with 168 complete questions", () => {
+  const counts = { 7: 19, 8: 15, 9: 19 };
+  const stems = { si: new Set(), en: new Set() };
+  for (const grade of grades) {
+    const previews = topicPreviews(grade);
+    assert.equal(previews.length, counts[grade]);
+    assert.deepEqual(
+      previews.map((x) => x.number),
+      Array.from({ length: counts[grade] }, (_, i) => i + 1),
+    );
+    assert.deepEqual(
+      previews.map((x) => x.id),
+      topicLinks(grade).map((x) => x.id),
+    );
+    assert.equal(previews.filter((x) => x.interactive).length, 3);
+    for (const t of lessons[grade]) {
+      assert.equal(previews[t.number - 1].count, t.quiz.length);
+      assert.ok(!("quiz" in previews[t.number - 1]));
+      for (const q of t.quiz) {
+        assert.equal(q.options.length, 3);
+        for (const lang of ["si", "en"]) {
+          assert.ok(!stems[lang].has(q.question[lang]), q.question[lang]);
+          stems[lang].add(q.question[lang]);
+          assert.ok(q.explanation[lang].length > 8);
+        }
+      }
+    }
+  }
+  for (const lang of ["si", "en"]) assert.equal(stems[lang].size, 168);
+});
+test("Existing links still lead to the corresponding textbook chapter and model", () => {
+  const slots = { 7: [1, 2, 10], 8: [2, 4, 13], 9: [4, 5, 11] };
+  for (const grade of grades) {
+    activities[grade].forEach((a, i) => {
+      const current = lessons[grade][slots[grade][i] - 1];
+      assert.equal(current.id, a.id);
+      assert.equal(current.activity.id, a.id);
+      assert.deepEqual(current.quiz.slice(0, a.quiz.length), a.quiz);
+    });
+  }
+});
+test("Quiz submissions follow each lesson's actual number of questions", () => {
+  for (const grade of grades)
+    for (const unit of lessons[grade]) {
+      const body = { grade, lesson: unit.id, score: unit.quiz.length };
+      const v = validateSubmission(body, lessons);
+      assert.equal(v.questions, unit.quiz.length);
+      assert.equal(counterWrite(v).update.$inc.perfect, 1);
+      assert.equal(validateSubmission({ ...body, score: body.score + 1 }, lessons), null);
+    }
 });

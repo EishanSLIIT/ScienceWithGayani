@@ -26,7 +26,7 @@ Open [localhost:3000](http://localhost:3000). Stop with Ctrl+C before running `n
 
 ## 1. Run the site in VS Code
 
-Open Gayani Pathirana’s Sinhala and English science classroom on your computer. The nine lessons and 27 quiz questions work without MongoDB.
+Open Gayani Pathirana’s Sinhala and English science classroom on your computer. The 53 topics and 168 quiz questions work without MongoDB.
 
 > **Protect your database password**
 >
@@ -85,7 +85,7 @@ git add .
 git status --short
 ```
 
-Check the list before moving on. Keep **.gitignore** and the blank **.env.example**. Stop if you see **.env.local**, a real connection string, **node_modules** or **.next**. Fix the ignore rules and remove any secrets from staged files.
+Check the list before moving on. Keep **.gitignore**. Stop if you see **.env.local**, a real connection string, **node_modules** or **.next**. Fix the ignore rules and remove any secrets from staged files.
 
 ### 2.3 Save the first version
 
@@ -179,14 +179,14 @@ Under **Network Access > IP Access List**, add your current public IP for local 
 
 ### 4.2 Test it privately on your computer
 
-In VS Code, copy **.env.example** to **.env.local** beside package.json. Use the new database user and password in the driver URI, replacing the placeholders. Percent-encode special characters in the credentials only. For example, @ becomes %40 and $ becomes %24.
+In VS Code, create **.env.local** beside package.json. Use the new database user and password in the driver URI, replacing the placeholders. Percent-encode special characters in the credentials only. For example, @ becomes %40 and $ becomes %24.
 
 ```dotenv
 MONGODB_URI=PASTE_THE_COMPLETE_ATLAS_URI_HERE
 MONGODB_DB=science_with_gayani
 ```
 
-Replace the first placeholder with the real URI on one line. Keep the URI in **.env.example** blank. Never use a **NEXT_PUBLIC_** prefix. Restart **npm run dev**, complete a quiz and select **Share my score**. Check **Data Explorer > science_with_gayani > quiz_totals** in Atlas.
+Replace the first placeholder with the real URI on one line. Never use a **NEXT_PUBLIC_** prefix. Restart **npm run dev**, complete a quiz and select **Share my score**. Check **Data Explorer > science_with_gayani > quiz_totals** in Atlas.
 
 ### 4.3 Allow the deployed server to connect
 
@@ -202,7 +202,7 @@ Under **Project > Settings > Environment Variables**, select **Production**. Add
 
 ### Atlas connection details
 
-The Atlas database user is separate from your Atlas sign-in. A username and password alone cannot identify the cluster. Use the exact connection string Atlas generates. Replace only the credential placeholders, preserve its host, slash and options, and omit the angle brackets. Do not percent-encode the whole string. Do not paste credentials into a third-party encoder. For local use, the lines belong in `.env.local` in the project root. Run `git check-ignore .env.local` after Git initialization and confirm it prints `.env.local`. Only `.env.example` should appear in Git.
+The Atlas database user is separate from your Atlas sign-in. A username and password alone cannot identify the cluster. Use the exact connection string Atlas generates. Replace only the credential placeholders, preserve its host, slash and options, and omit the angle brackets. Do not percent-encode the whole string. Do not paste credentials into a third-party encoder. For local use, the lines belong in `.env.local` in the project root. Run `git check-ignore .env.local` after Git initialization and confirm it prints `.env.local`.
 
 For Vercel, enter each variable separately. The key is `MONGODB_URI` and its value starts with `mongodb+srv://`. Paste the value without surrounding quotes or the variable name. The second key is `MONGODB_DB` with value `science_with_gayani`. Set Production only unless you provision a separate test database. Rebuild whenever you add or remove the URI because the lesson pages are generated at build time. A build does not connect to the database. Runtime functions connect only when someone opts in to share a result.
 
@@ -222,7 +222,7 @@ For future changes, work in the same VS Code folder. Each successful push to the
 | File or folder | What to edit |
 |---|---|
 | `lib/classes.ts` | Schedule, year, teacher, WhatsApp number and draft |
-| `lib/lessons.ts` | Sinhala and English lesson text, questions and explanations |
+| `lib/units/grade7.ts` (and grades 8, 9) | Bilingual notes and quiz questions |
 | `components/home.tsx` | Homepage, class details and teacher qualifications |
 | `components/site.tsx` | Brand, navigation, language switch and footer |
 | `app/globals.css` | Colours, type and phone layouts |
@@ -259,13 +259,27 @@ Open **Vercel > Deployments**. When the latest commit is Ready, revisit the live
 
 ### Classroom links
 
-The website includes three interactive lessons per grade, each with three practice questions and explanations in both languages. Append each path to your production domain.
+Students open a grade, search by English or Sinhala name or chapter number, then choose a topic. Each topic has a short question, three study notes and a quiz with explanations. The original nine activities are integrated into their textbook chapters. Their quizzes have four questions. All other quizzes have three.
 
-| Grade | First lesson | Second lesson | Third lesson |
-|---|---|---|---|
-| 7 | `/learn/7/leaf` | `/learn/7/charge` | `/learn/7/lens` |
-| 8 | `/learn/8/animal` | `/learn/8/matter` | `/learn/8/label` |
-| 9 | `/learn/9/force` | `/learn/9/pressure` | `/learn/9/density` |
+| Grade | Topic directory | Topics | Questions | Original activities by chapter |
+|---|---|---|---|---|
+| 7 | /learn/7 | 19 | 60 | 1 Plant diversity, 2 Static electricity, 10 Microscope |
+| 8 | /learn/8 | 15 | 48 | 2 Animal classification, 4 Matter, 13 Food preservation |
+| 9 | /learn/9 | 19 | 60 | 4 Forces, 5 Pressure, 11 Density |
+
+### Curriculum references
+
+These are original revision notes and practice questions. The order follows the Ministry of Education's student textbook chapters. The competency codes beside the links refer to the National Institute of Education teacher guides. Use the books for the full lesson, practical work and illustrations.
+
+| Grade | Ministry student resources | NIE science teacher guide |
+|---|---|---|
+| 7 | [Sinhala](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=349) · [English](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=454) | [Grade 7, from 2016](https://nie.lk/pdffiles/tg/e7tim169.pdf) |
+| 8 | [Sinhala](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=351) · [English](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=532) | [Grade 8, from 2017](https://nie.lk/pdffiles/tg/eGr08TG%20Science.pdf) |
+| 9 | [Sinhala](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=347) · [English](https://e-thaksalawa.moe.gov.lk/lcms/course/view.php?id=819) | [Grade 9, from 2018](https://nie.lk/pdffiles/tg/eGr09TG%20Science.pdf) |
+
+Safety references include [lightning precautions](https://www.weather.gov/safety/lightning-tips) and [recognising tsunami warnings](https://www.noaa.gov/education/resource-collections/ocean-coasts/tsunamis).
+
+Edit the three files under **lib/units** in textbook order. Keep existing IDs stable. **lib/curriculum.ts** combines each topic with its matching activity from **lib/lessons.ts**. Best scores and in-progress quizzes use a key that includes the quiz length. Old scores remain on the device under their previous keys.
 
 The home sections use `/#lessons`, `/#schedule` and `/#teacher`. Original links such as `/#grade-8-3` are forwarded to the matching lesson on this deployment.
 
@@ -281,13 +295,13 @@ The home sections use `/#lessons`, `/#schedule` and `/#teacher`. Original links 
 
 ### Example of a shared total
 
-After two Grade 7 plant diversity submissions scoring 2 and 3 out of 3, the document looks like this.
+After two Grade 7 electricity generation submissions scoring 2 and 3 out of 3, the document looks like this.
 
 ```json
 {
-  "_id": "7-leaf-3",
+  "_id": "7-generation-3",
   "grade": 7,
-  "lesson": "leaf",
+  "lesson": "generation",
   "questions": 3,
   "attempts": 2,
   "points": 5,

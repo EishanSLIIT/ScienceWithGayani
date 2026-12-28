@@ -155,7 +155,7 @@ export function Site({ children }: { children: ReactNode }) {
   const [registration, setRegistration] = useState<Grade | null>(null);
   const path = usePathname();
   const t = (si: string, en: string) => (lang === "si" ? si : en);
-  const current = grades.find((g) => path.startsWith("/learn/" + g + "/"));
+  const current = grades.find((g) => path === "/learn/" + g || path.startsWith("/learn/" + g + "/"));
   useEffect(() => {
     try {
       if (localStorage.getItem("gp:lang") === "en") setLang("en");
