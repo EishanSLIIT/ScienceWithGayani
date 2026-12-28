@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 168"><defs><pattern id="cells" x="135" y="76.5" width="30" height="15" patternUnits="userSpaceOnUse">
+   <rect width="100%" height="100%" fill="#87b45c"/><rect width="29" height="14" rx="2.142857142857143" fill="#ddf298"/><circle cx="17.4" cy="8.100000000000001" r="2.5" fill="#679144"/></pattern></defs><circle cx="150" cy="84" r="76" fill="url(#cells)" stroke="#21493a" stroke-width="9"/></svg>
